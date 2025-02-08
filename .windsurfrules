@@ -1,0 +1,205 @@
+# EcomLeads Development Guidelines
+
+## Core Principles
+- Provide specific, actionable code and explanations
+- Maintain clean, consistent code structure
+- Follow Laravel & PHP best practices
+- Ensure responsive and accessible design
+- Use proper error handling
+
+## Tech Stack Overview
+- Frontend: TALL Stack
+  - Tailwind CSS for styling
+  - Alpine.js for JavaScript
+  - Laravel for backend
+  - Livewire for reactivity
+- Database: MySQL
+- Authentication: Laravel Sanctum
+- State Management: Livewire + Alpine.js
+- Testing: PHPUnit & Laravel Dusk
+- Cache: Redis
+- Search: Meilisearch
+
+## Development Standards
+
+### PHP Guidelines
+- Use PHP 8.2+ features
+- Follow PSR-12 coding standards
+- Use strict typing where possible
+- Document public methods with PHPDoc
+- Use type hints and return types
+
+### Naming Conventions
+- **Files**: PascalCase for classes (e.g., `UserProfile.php`)
+- **Directories**: kebab-case (e.g., `user-profiles`)
+- **Classes**: PascalCase (e.g., `UserProfile`)
+- **Methods**: camelCase (e.g., `getUserData`)
+- **Properties**: camelCase (e.g., `firstName`)
+- **Database**: snake_case (e.g., `user_profiles`)
+- **Environment vars**: UPPERCASE_SNAKE_CASE
+- **Routes**: kebab-case (e.g., `user-profile`)
+
+### Project Structure
+```
+ecomleads/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/     # Request handlers
+│   │   ├── Middleware/      # Request middleware
+│   │   └── Requests/        # Form requests
+│   ├── Models/              # Eloquent models
+│   ├── Services/            # Business logic
+│   ├── Providers/           # Service providers
+│   └── View/
+│       └── Components/      # Blade components
+├── config/                  # Configuration files
+├── database/
+│   ├── migrations/          # Database migrations
+│   └── seeders/            # Database seeders
+├── resources/
+│   ├── css/                # Tailwind CSS
+│   ├── js/                 # Alpine.js scripts
+│   └── views/              # Blade templates
+├── routes/                  # Application routes
+├── storage/                # App storage
+└── tests/                  # Test suites
+```
+
+### Component Guidelines
+- One Livewire component per file
+- Keep components focused (< 200 lines)
+- Use Blade components for reusability
+- Follow SOLID principles
+- Document component props
+- Use proper type hints
+
+### API Development
+- Follow RESTful principles
+- Use proper HTTP methods and status codes
+- Implement form request validation
+- Use API resources for responses
+- Implement proper error handling
+- Document APIs using OpenAPI/Swagger
+
+### State Management
+- Use Livewire for server state
+- Use Alpine.js for client state
+- Keep state minimal and normalized
+- Implement proper loading states
+- Handle errors gracefully
+
+### Testing Strategy
+- Unit tests for Services & Helpers
+- Feature tests for Controllers
+- Browser tests with Laravel Dusk
+- Follow AAA pattern (Arrange-Act-Assert)
+- Use proper factories & seeders
+
+### Performance Guidelines
+- Use eager loading to avoid N+1
+- Implement proper caching
+- Optimize database queries
+- Use lazy loading for assets
+- Monitor and optimize response times
+
+### Security Guidelines
+- Implement proper authentication
+- Use CSRF protection
+- Validate all inputs
+- Implement rate limiting
+- Follow OWASP guidelines
+
+### Git Workflow
+- Use feature branches
+- Write meaningful commit messages
+- Follow conventional commits
+- Require PR reviews
+- Enable branch protection
+
+### Code Quality
+- Use Laravel Pint for formatting
+- Use PHPStan for static analysis
+- Implement pre-commit hooks
+- Use Laravel Telescope in dev
+- Follow Laravel best practices
+
+### Documentation
+- Document all public methods
+- Document API endpoints
+- Maintain up-to-date README
+- Document environment setup
+- Document deployment process
+
+## Development Process
+
+### Setting Up Local Environment
+```bash
+# Install dependencies
+composer install
+npm install
+
+# Setup environment
+cp .env.example .env
+php artisan key:generate
+
+# Run migrations
+php artisan migrate
+
+# Start development servers
+php artisan serve
+npm run dev
+
+# Run tests
+php artisan test
+```
+
+### Code Review Process
+1. Self-review checklist
+2. Static analysis pass
+3. Tests pass
+4. Peer review
+5. Lead review if necessary
+
+### Deployment Process
+1. Run tests
+2. Run static analysis
+3. Deploy to staging
+4. Run smoke tests
+5. Deploy to production
+
+## Best Practices
+
+### Laravel/PHP
+- Use Laravel's built-in features
+- Follow Laravel conventions
+- Use service container for DI
+- Use events for decoupling
+- Handle errors properly
+
+### Database
+- Use migrations for schema
+- Use seeders for test data
+- Index frequently queried columns
+- Use proper relationships
+- Follow naming conventions
+
+### Security
+- Validate all input
+- Escape all output
+- Use proper authentication
+- Implement authorization
+- Follow security best practices
+
+### Performance
+- Cache expensive operations
+- Optimize database queries
+- Use queued jobs for long tasks
+- Implement proper indexes
+- Monitor performance metrics
+
+### Social Media Integration
+- Use official SDKs
+- Handle rate limits
+- Implement proper error handling
+- Cache API responses
+- Log API interactions

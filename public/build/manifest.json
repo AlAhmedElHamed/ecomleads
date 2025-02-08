@@ -1,0 +1,24 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-D7nxQuXI.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/rtl.css": {
+    "file": "assets/rtl-BGeTHWf-.css",
+    "src": "resources/css/rtl.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CNI4WedP.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/chart.js": {
+    "file": "assets/chart-r0kLKlIZ.js",
+    "name": "chart",
+    "src": "resources/js/chart.js",
+    "isEntry": true
+  }
+}
