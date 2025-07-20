@@ -18,28 +18,28 @@ class QuickActions extends Component
                 'title' => 'Add New Lead',
                 'description' => 'Create a new lead in the system',
                 'icon' => 'user-plus',
-                'route' => 'leads.create',
+                'route' => 'admin.leads.create',
                 'color' => 'blue'
             ],
             [
                 'title' => 'Create Campaign',
                 'description' => 'Start a new marketing campaign',
                 'icon' => 'megaphone',
-                'route' => 'campaigns.create',
+                'route' => 'admin.campaigns.create',
                 'color' => 'purple'
             ],
             [
                 'title' => 'Generate Report',
                 'description' => 'Create a custom analytics report',
                 'icon' => 'document-chart-bar',
-                'route' => 'reports.index',
+                'route' => 'admin.reports.index',
                 'color' => 'green'
             ],
             [
                 'title' => 'Manage Team',
                 'description' => 'Add or update team members',
                 'icon' => 'users',
-                'route' => 'team.members',
+                'route' => 'admin.teams.members',
                 'color' => 'yellow'
             ]
         ];

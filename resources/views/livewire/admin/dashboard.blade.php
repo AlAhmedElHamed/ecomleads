@@ -46,8 +46,8 @@
                         </x-slot>
                     </x-dropdown>
 
-                    <button 
-                        type="button" 
+                    <button
+                        type="button"
                         wire:click="toggleCustomizeModal"
                         class="inline-flex items-center rounded-md bg-card px-3 py-2 text-sm font-semibold text-foreground shadow-sm ring-1 ring-inset ring-border hover:bg-muted"
                     >
@@ -60,21 +60,34 @@
 
         <div class="space-y-6">
             <!-- Top Section -->
-            @foreach($layout['top'] as $widget)
-                @if($widget === 'metrics')
-                    <livewire:admin.dashboard.metrics />
-                @endif
-            @endforeach
-
-            <!-- Middle Section -->
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                @foreach($layout['middle'] as $widget)
-                    @if($widget === 'quick_actions')
-                        <livewire:admin.dashboard.quick-actions />
-                    @elseif($widget === 'activity_timeline')
-                        <livewire:admin.dashboard.activity-timeline />
+            <div class="w-full">
+                @foreach($layout['top'] as $widget)
+                    @if($widget === 'metrics')
+                        <livewire:admin.dashboard.metrics />
                     @endif
                 @endforeach
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Middle Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    @foreach($layout['middle'] as $widget)
+                        @if($widget === 'quick_actions')
+                            <livewire:admin.dashboard.quick-actions />
+                        @elseif($widget === 'activity_timeline')
+                            <livewire:admin.dashboard.activity-timeline />
+                        @endif
+                    @endforeach
+                </div>
+
+                <!-- Right Section -->
+                <div>
+                    @foreach($layout['right'] as $widget)
+                        @if($widget === 'notification_center')
+                            <livewire:admin.dashboard.notification-center />
+                        @endif
+                    @endforeach
+                </div>
             </div>
         </div>
     </div>
@@ -87,21 +100,27 @@
                 <p class="mt-1 text-sm text-muted-foreground">{{ __('Drag and drop widgets to customize your dashboard layout.') }}</p>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-4" x-data="customizeDashboard()">
                 @foreach(['top', 'middle', 'right'] as $section)
                     <div>
                         <h3 class="text-sm font-medium text-foreground mb-2">{{ __(ucfirst($section) . ' Section') }}</h3>
-                        <div class="bg-muted p-4 rounded-lg min-h-[100px]">
-                            <div class="space-y-2">
+                        <div 
+                            class="bg-muted p-4 rounded-lg min-h-[100px] sortable-container" 
+                            data-section="{{ $section }}"
+                        >
+                            <div class="space-y-2 sortable-widgets">
                                 @foreach($layout[$section] ?? [] as $widget)
-                                    <div class="flex items-center justify-between bg-card p-3 rounded-md shadow-sm">
-                                        <div>
+                                    <div 
+                                        class="flex items-center justify-between bg-card p-3 rounded-md shadow-sm cursor-move"
+                                        data-widget="{{ $widget }}"
+                                    >
+                                        <div class="flex-1">
                                             <h4 class="text-sm font-medium text-foreground">{{ $availableWidgets[$widget]['name'] }}</h4>
                                             <p class="text-xs text-muted-foreground">{{ $availableWidgets[$widget]['description'] }}</p>
                                         </div>
-                                        <button type="button" class="text-muted-foreground hover:text-foreground">
-                                            @svg('heroicon-m-arrows-pointing-out', 'h-5 w-5')
-                                        </button>
+                                        <div class="ml-4 flex-shrink-0">
+                                            @svg('heroicon-m-arrows-pointing-out', 'h-5 w-5 text-muted-foreground')
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
@@ -114,24 +133,41 @@
                 <x-button wire:click="toggleCustomizeModal" variant="outline">
                     {{ __('Cancel') }}
                 </x-button>
-                <x-button wire:click="updateLayout">
+                <x-button wire:click="saveLayout">
                     {{ __('Save Changes') }}
                 </x-button>
             </div>
         </div>
     </x-modal>
-</div>
 
-@push('scripts')
-<script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('dashboard', () => ({
+    @push('scripts')
+    <script>
+    function customizeDashboard() {
+        return {
             init() {
-                this.$wire.on('refreshDashboard', () => {
-                    this.$wire.$refresh();
+                this.$nextTick(() => {
+                    const containers = document.querySelectorAll('.sortable-container');
+                    containers.forEach(container => {
+                        const widgetsContainer = container.querySelector('.sortable-widgets');
+                        if (widgetsContainer) {
+                            new Sortable(widgetsContainer, {
+                                group: 'widgets',
+                                animation: 150,
+                                ghostClass: 'opacity-50',
+                                dragClass: 'bg-primary/5',
+                                handle: '.cursor-move',
+                                onEnd: (evt) => {
+                                    const widget = evt.item.dataset.widget;
+                                    const newSection = evt.to.closest('.sortable-container').dataset.section;
+                                    const newIndex = [...evt.to.children].indexOf(evt.item);
+                                    @this.call('handleWidgetMove', widget, newSection, newIndex);
+                                }
+                            });
+                        }
+                    });
                 });
             }
-        }));
-    });
-</script>
-@endpush
+        }
+    }
+    </script>
+    @endpush

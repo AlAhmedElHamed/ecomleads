@@ -2,22 +2,21 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class AdminRoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create admin role
-        $role = Role::firstOrCreate(['name' => 'admin']);
+        // Get admin role
+        $role = Role::where('name', Role::ADMIN)->first();
 
         // Get first user and assign admin role
         $user = User::first();
-        if ($user) {
-            $user->assignRole('admin');
+        if ($user && $role) {
+            $user->roles()->syncWithoutDetaching([$role->id]);
         }
     }
 }

@@ -47,14 +47,24 @@ class AppLayout extends Component
                     'icon' => 'speakerphone'
                 ],
                 [
+                    'name' => 'Analytics',
+                    'route' => 'team.analytics',
+                    'icon' => 'chart-bar'
+                ],
+                [
                     'name' => 'Members',
                     'route' => 'team.members',
                     'icon' => 'users'
                 ],
                 [
-                    'name' => 'Analytics',
-                    'route' => 'team.analytics',
-                    'icon' => 'chart-bar'
+                    'name' => 'Budget',
+                    'route' => 'team.budget',
+                    'icon' => 'currency-dollar'
+                ],
+                [
+                    'name' => 'Leads',
+                    'route' => 'team.leads',
+                    'icon' => 'user-group'
                 ],
                 [
                     'name' => 'Settings',

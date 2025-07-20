@@ -13,6 +13,7 @@ class SocialAccount extends Model
 
     protected $fillable = [
         'user_id',
+        'team_id',
         'platform',
         'platform_id',
         'access_token',
@@ -28,8 +29,13 @@ class SocialAccount extends Model
     protected $casts = [
         'token_expires_at' => 'datetime',
         'metadata' => 'array',
-        'status' => 'boolean'
+        'status' => 'string'
     ];
+
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
+    }
 
     protected $hidden = [
         'access_token',

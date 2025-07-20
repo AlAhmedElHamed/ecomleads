@@ -18,19 +18,19 @@ class RoleRedirectService
         $roles = $user->roles->pluck('name')->toArray();
 
         // Define role-based redirects
-        if (in_array('admin', $roles)) {
+        if (in_array('super-admin', $roles) || in_array('admin', $roles)) {
             return route('admin.dashboard');
         }
 
-        if (in_array('team_owner', $roles)) {
+        if (in_array('team-owner', $roles)) {
             return route('team.dashboard');
         }
 
-        if (in_array('marketing_manager', $roles)) {
+        if (in_array('marketing-manager', $roles)) {
             return route('marketing.dashboard');
         }
 
-        if (in_array('support_staff', $roles)) {
+        if (in_array('support', $roles)) {
             return route('support.dashboard');
         }
 

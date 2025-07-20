@@ -138,6 +138,16 @@ class UnifiedNavigation extends Component
                         'route' => 'team.campaigns',
                         'active' => request()->routeIs('team.campaigns'),
                     ],
+                    [
+                        'label' => 'Analytics & Tracking',
+                        'route' => 'team.analytics-tracking',
+                        'active' => request()->routeIs('team.analytics-tracking'),
+                    ],
+                    [
+                        'label' => 'Communication Hub',
+                        'route' => 'team.communication-hub',
+                        'active' => request()->routeIs('team.communication-hub'),
+                    ],
                 ],
             ];
         }

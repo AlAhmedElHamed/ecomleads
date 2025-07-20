@@ -16,9 +16,11 @@
         "laravel/framework": "^11.0",
         "laravel/sanctum": "^4.0",
         "laravel/scout": "^10.8",
+        "laravel/socialite": "^5.18",
         "laravel/tinker": "^2.8",
         "livewire/livewire": "^3.0",
         "meilisearch/meilisearch-php": "^1.12",
+        "mobiledetect/mobiledetectlib": "^2.8",
         "spatie/laravel-activitylog": "^4.7",
         "wireui/heroicons": "^2.8"
     },

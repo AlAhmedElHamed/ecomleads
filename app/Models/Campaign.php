@@ -18,17 +18,18 @@ class Campaign extends Model
     protected $fillable = [
         'name',
         'description',
-        'status',
+        'platform',
         'budget',
         'start_date',
         'end_date',
+        'status',
         'team_id',
-        'user_id',
+        'created_by'
     ];
 
     protected $casts = [
-        'start_date' => 'date',
-        'end_date' => 'date',
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
         'budget' => 'decimal:2'
     ];
 
@@ -37,9 +38,9 @@ class Campaign extends Model
         return $this->belongsTo(Team::class);
     }
 
-    public function user(): BelongsTo
+    public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function assets(): HasMany

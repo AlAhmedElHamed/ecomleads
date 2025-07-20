@@ -12,14 +12,15 @@ class Ticket extends Model
     use HasFactory, SoftDeletes, Searchable;
 
     protected $fillable = [
-        'subject',
+        'ticket_id',
+        'title',
         'description',
         'status',
         'priority',
-        'user_id',
-        'assigned_to',
         'category',
-        'resolution',
+        'created_by',
+        'assigned_to',
+        'team_id',
         'resolved_at',
     ];
 
@@ -27,9 +28,14 @@ class Ticket extends Model
         'resolved_at' => 'datetime',
     ];
 
-    public function user()
+    public function team()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Team::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function assignedTo()
@@ -47,18 +53,31 @@ class Ticket extends Model
         return $this->hasMany(TicketAttachment::class);
     }
 
+    public function qualityAssessments()
+    {
+        return $this->hasMany(Support\QualityAssessmentRecord::class);
+    }
+
+    public function satisfactionResponses()
+    {
+        return $this->hasMany(Support\CustomerSatisfactionResponse::class);
+    }
+
+    public function responseTimeLogs()
+    {
+        return $this->hasMany(Support\ResponseTimeLog::class);
+    }
+
     public function toSearchableArray()
     {
         return [
             'id' => $this->id,
-            'subject' => $this->subject,
+            'ticket_id' => $this->ticket_id,
+            'title' => $this->title,
             'description' => $this->description,
             'status' => $this->status,
             'priority' => $this->priority,
             'category' => $this->category,
-            'created_at' => $this->created_at,
-            'user_name' => $this->user->name,
-            'assigned_to_name' => $this->assignedTo?->name,
         ];
     }
 }

@@ -17,41 +17,18 @@ class CheckRole
             abort(403, 'Unauthorized action.');
         }
 
-        // Get the current team if it exists
-        $team = $user->currentTeam;
-
         // Debug: Log user roles and team info
         Log::info('CheckRole middleware:', [
             'user_id' => $user->id,
             'user_email' => $user->email,
-            'current_team_id' => $team?->id,
+            'current_team_id' => $user->currentTeam?->id,
             'required_roles' => $roles,
-            'user_roles' => $user->roles()->get()->map(function($role) {
-                return [
-                    'id' => $role->id,
-                    'name' => $role->name,
-                    'pivot_team_id' => $role->pivot?->team_id,
-                ];
-            })->toArray(),
+            'user_roles' => $user->roles->map(fn($role) => $role->name)->toArray(),
         ]);
 
         // Check if user has any of the required roles
         foreach ($roles as $role) {
-            $hasRole = $user->roles()
-                ->where('name', $role)
-                ->where(function($query) use ($team) {
-                    $query->whereNull('role_user.team_id')
-                          ->orWhere('role_user.team_id', $team?->id);
-                })
-                ->exists();
-
-            Log::info("CheckRole: Checking role {$role}", [
-                'user_id' => $user->id,
-                'has_role' => $hasRole,
-                'team_id' => $team?->id
-            ]);
-
-            if ($hasRole) {
+            if ($user->hasRole($role)) {
                 return $next($request);
             }
         }
@@ -59,7 +36,7 @@ class CheckRole
         Log::warning('CheckRole: Access denied', [
             'user_id' => $user->id,
             'required_roles' => $roles,
-            'current_team_id' => $team?->id
+            'current_team_id' => $user->currentTeam?->id
         ]);
 
         abort(403, 'Unauthorized action.');

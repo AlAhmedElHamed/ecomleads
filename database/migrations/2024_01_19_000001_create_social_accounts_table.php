@@ -11,17 +11,21 @@ return new class extends Migration
         Schema::create('social_accounts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('team_id')->constrained()->cascadeOnDelete();
             $table->string('platform');
-            $table->string('platform_user_id');
-            $table->string('platform_user_name');
-            $table->text('token');
+            $table->string('platform_id')->unique();
+            $table->string('name');
+            $table->string('email')->nullable();
+            $table->string('avatar')->nullable();
+            $table->text('access_token');
+            $table->text('refresh_token')->nullable();
+            $table->timestamp('token_expires_at')->nullable();
             $table->string('status')->default('active');
-            $table->timestamp('expires_at')->nullable();
             $table->json('metadata')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
-            $table->unique(['platform', 'platform_user_id']);
+            $table->unique(['platform', 'platform_id']);
         });
     }
 

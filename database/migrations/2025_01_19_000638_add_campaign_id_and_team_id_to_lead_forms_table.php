@@ -9,11 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('lead_forms', function (Blueprint $table) {
-            $table->foreignId('campaign_id')->after('id')->constrained()->cascadeOnDelete();
-            $table->foreignId('team_id')->after('user_id')->constrained()->cascadeOnDelete();
-            $table->string('type')->after('name')->default('contact');
-            $table->json('settings')->after('fields')->nullable();
-            $table->dropColumn(['platform_form_id', 'privacy_policy_url', 'context_card_heading', 'context_card_description', 'thank_you_heading', 'thank_you_description', 'custom_questions', 'metadata']);
+            // Columns moved to create_lead_forms_table migration
         });
     }
 

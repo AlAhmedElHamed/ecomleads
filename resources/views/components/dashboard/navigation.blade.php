@@ -1,53 +1,57 @@
 <ul role="list" class="flex flex-1 flex-col gap-y-7">
     <li>
         <ul role="list" class="-mx-2 space-y-1">
-            @if(auth()->user()->isAdmin())
-                <x-dashboard.nav-item route="admin.dashboard" icon="chart-bar">
-                    Admin Dashboard
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="admin.teams" icon="users">
-                    Teams
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="admin.users" icon="user-group">
-                    Users
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="admin.settings" icon="cog">
-                    Settings
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="admin.logs" icon="document-text">
-                    Audit Logs
-                </x-dashboard.nav-item>
-            @endif
+            <!-- Analytics & Tracking -->
+            <x-dashboard.nav-item route="team.analytics" icon="chart-bar">
+                Analytics & Tracking
+            </x-dashboard.nav-item>
 
-            @if(auth()->user()->isTeamOwner(auth()->user()->currentTeam))
-                <x-dashboard.nav-item route="team.dashboard" icon="chart-bar">
-                    Team Overview
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="team.billing" icon="credit-card">
-                    Billing
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="team.members" icon="users">
-                    Team Members
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="team.marketing-campaigns" icon="presentation-chart-line">
-                    Campaigns
-                </x-dashboard.nav-item>
-            @endif
+            <!-- Lead Management -->
+            <x-dashboard.nav-item route="team.leads" icon="users">
+                Lead Management
+            </x-dashboard.nav-item>
 
-            @if(auth()->user()->isMarketingManager(auth()->user()->currentTeam))
-                <x-dashboard.nav-item route="marketing.dashboard" icon="chart-bar">
-                    Marketing Overview
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="marketing.marketing-campaigns" icon="presentation-chart-line">
-                    Campaigns
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="marketing.creatives" icon="photo">
-                    Creatives
-                </x-dashboard.nav-item>
-                <x-dashboard.nav-item route="marketing.analytics" icon="chart-pie">
-                    Analytics
-                </x-dashboard.nav-item>
-            @endif
+            <!-- Budget & Billing -->
+            <x-dashboard.nav-item route="team.budget" icon="currency-dollar">
+                Budget & Billing
+            </x-dashboard.nav-item>
+
+            <!-- Performance Metrics -->
+            <x-dashboard.nav-item route="team.performance" icon="chart-pie">
+                Performance Metrics
+            </x-dashboard.nav-item>
+
+            <!-- Reporting Center -->
+            <x-dashboard.nav-item route="team.reports" icon="document-report">
+                Reporting Center
+            </x-dashboard.nav-item>
+
+            <!-- Communication Hub -->
+            <x-dashboard.nav-item route="team.communication" icon="chat">
+                Communication Hub
+            </x-dashboard.nav-item>
+
+            <!-- Brand Asset Management -->
+            <x-dashboard.nav-item route="team.brand-assets" icon="photograph">
+                Brand Assets
+            </x-dashboard.nav-item>
+
+            <!-- Team Workspace -->
+            <x-dashboard.nav-item route="team.workspace" icon="office-building">
+                Team Workspace
+            </x-dashboard.nav-item>
+
+            <!-- Audit & Security -->
+            <x-dashboard.nav-item route="team.audit" icon="shield-check">
+                Audit & Security
+            </x-dashboard.nav-item>
+
+            <!-- Integration Management -->
+            <x-dashboard.nav-item route="team.integrations" icon="puzzle">
+                Integrations
+            </x-dashboard.nav-item>
+        </ul>
+    </li>
 
             @if(auth()->user()->isSupport())
                 <x-dashboard.nav-item route="support.dashboard" icon="chart-bar">

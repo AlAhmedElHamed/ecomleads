@@ -24,6 +24,9 @@ class Lead extends Model
         'campaign_id',
         'user_id',
         'team_id',
+        'assigned_to',
+        'first_response_at',
+        'last_contacted_at',
     ];
 
     protected $casts = [
@@ -34,6 +37,11 @@ class Lead extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function assignedTo()
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
     }
 
     public function campaign()

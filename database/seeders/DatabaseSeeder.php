@@ -14,6 +14,17 @@ use Database\Seeders\PaymentSeeder;
 use Database\Seeders\TestDataSeeder;
 use Database\Seeders\SocialAccountSeeder;
 use Database\Seeders\MarketingCampaignSeeder;
+use Database\Seeders\SupportTicketSeeder;
+use Database\Seeders\BrandAssetsSeeder;
+use Database\Seeders\ABTestingSeeder;
+use Database\Seeders\AdSetsSeeder;
+use Database\Seeders\BudgetSeeder;
+use Database\Seeders\CreativeTemplatesSeeder;
+use Database\Seeders\LeadFormsSeeder;
+use Database\Seeders\ReportsSeeder;
+use Database\Seeders\SchedulesSeeder;
+use Database\Seeders\ThemeSeeder;
+use Database\Seeders\UserActivitySeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,16 +34,33 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            // Core system seeders
+            SubscriptionPlanSeeder::class,
+            SecuritySettingsSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
+            AdminRoleSeeder::class,
             TeamSeeder::class,
-            SocialAccountSeeder::class,
+
+            // Feature seeders
+            BrandAssetsSeeder::class,
+            CreativeTemplatesSeeder::class,
             CampaignSeeder::class,
-            MarketingCampaignSeeder::class,
             CreativeSeeder::class,
+            AdSetsSeeder::class,
+            BudgetSeeder::class,
             LeadSeeder::class,
-            AnalyticsSeeder::class,
+            LeadFormsSeeder::class,
+            ABTestingSeeder::class,
+            SocialAccountSeeder::class,
+            NotificationSeeder::class,
             PaymentSeeder::class,
+            AnalyticsSeeder::class,
+            SupportTicketSeeder::class,
+            ReportsSeeder::class,
+            SchedulesSeeder::class,
+            ThemeSeeder::class,
+            UserActivitySeeder::class,
         ]);
 
         // Only run TestDataSeeder if we're in a testing environment

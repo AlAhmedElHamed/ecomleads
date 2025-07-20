@@ -35,11 +35,17 @@ class LeadManager extends Component
 
     public function mount(Team $team)
     {
+        if (!auth()->user()->can('manage_leads', $team)) {
+            abort(403);
+        }
         $this->team = $team;
     }
 
     public function createLead()
     {
+        if (!auth()->user()->can('create_leads', $this->team)) {
+            abort(403);
+        }
         $this->editingLead = new Lead();
         $this->editingLead->team_id = $this->team->id;
         $this->dispatch('open-modal', 'lead-form');
@@ -47,12 +53,18 @@ class LeadManager extends Component
 
     public function editLead(Lead $lead)
     {
+        if (!auth()->user()->can('manage_leads', $this->team)) {
+            abort(403);
+        }
         $this->editingLead = $lead;
         $this->dispatch('open-modal', 'lead-form');
     }
 
     public function saveLead()
     {
+        if (!auth()->user()->can('manage_leads', $this->team)) {
+            abort(403);
+        }
         $this->validate();
         $this->editingLead->team_id = $this->team->id;
         $this->editingLead->save();

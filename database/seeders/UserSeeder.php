@@ -3,121 +3,108 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\Team;
 use App\Models\Role;
+use App\Models\Team;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        Schema::disableForeignKeyConstraints();
+        // Delete all existing users
+        User::query()->delete();
 
         // Create admin user
-        $adminUser = User::create([
+        $admin = User::create([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
-            'password' => bcrypt('password'),
-            'remember_token' => Str::random(10),
-            'profile' => [
-                'company_name' => 'EcomLeads Admin',
-                'position' => 'Administrator',
-                'industry' => 'Technology',
-                'account_type' => 'admin',
-            ],
         ]);
-        
-        $adminRole = Role::where('name', 'admin')->firstOrFail();
-        $adminUser->roles()->syncWithoutDetaching([$adminRole->id]);
 
         // Create team owner
         $teamOwner = User::create([
             'name' => 'Team Owner',
             'email' => 'team@example.com',
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
-            'password' => bcrypt('password'),
-            'remember_token' => Str::random(10),
-            'profile' => [
-                'company_name' => 'EcomLeads Team',
-                'position' => 'Team Owner',
-                'industry' => 'Technology',
-                'account_type' => 'team_owner',
-            ],
         ]);
-        
-        $teamOwnerRole = Role::where('name', 'team-owner')->firstOrFail();
-        $teamOwner->roles()->syncWithoutDetaching([$teamOwnerRole->id]);
+
+        // Assign team owner role
+        $teamOwnerRole = Role::where('name', 'team-owner')->first();
+        $teamOwner->roles()->attach($teamOwnerRole->id);
 
         // Create marketing manager
         $marketingManager = User::create([
             'name' => 'Marketing Manager',
             'email' => 'marketing@example.com',
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
-            'password' => bcrypt('password'),
-            'remember_token' => Str::random(10),
-            'profile' => [
-                'company_name' => 'EcomLeads Marketing',
-                'position' => 'Marketing Manager',
-                'industry' => 'Technology',
-                'account_type' => 'marketing_manager',
-            ],
         ]);
-        
-        $marketingManagerRole = Role::where('name', 'marketing-manager')->firstOrFail();
-        $marketingManager->roles()->syncWithoutDetaching([$marketingManagerRole->id]);
 
-        // Create support user
-        $supportUser = User::create([
-            'name' => 'Support User',
+        // Create support agent
+        $supportAgent = User::create([
+            'name' => 'Support Agent',
             'email' => 'support@example.com',
+            'password' => Hash::make('password'),
             'email_verified_at' => now(),
-            'password' => bcrypt('password'),
-            'remember_token' => Str::random(10),
-            'profile' => [
-                'company_name' => 'EcomLeads Support',
-                'position' => 'Support Staff',
-                'industry' => 'Technology',
-                'account_type' => 'support',
-            ],
         ]);
-        
-        $supportUserRole = Role::where('name', 'support')->firstOrFail();
-        $supportUser->roles()->syncWithoutDetaching([$supportUserRole->id]);
 
-        // Create a test team
+        // Create customer
+        $customer = User::create([
+            'name' => 'Customer',
+            'email' => 'customer@example.com',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+        ]);
+
+        // Create default team
         $team = Team::create([
-            'name' => 'Test Team',
-            'owner_id' => $teamOwner->id,
-            'settings' => [
-                'notifications' => [
-                    'email' => true,
-                    'slack' => false,
-                ],
-                'permissions' => [
-                    'can_create_campaigns' => true,
-                    'can_edit_team_settings' => true,
-                ],
-            ],
+            'name' => 'Default Team',
+            'user_id' => $teamOwner->id,
+            'owner_id' => $teamOwner->id
         ]);
-
-        // Assign users to team
-        $teamOwner->teams()->attach($team->id);
-        $marketingManager->teams()->attach($team->id);
-        $supportUser->teams()->attach($team->id);
 
         // Set current team for users
         $teamOwner->current_team_id = $team->id;
         $teamOwner->save();
-
+        
         $marketingManager->current_team_id = $team->id;
         $marketingManager->save();
+        
+        $supportAgent->current_team_id = $team->id;
+        $supportAgent->save();
 
-        $supportUser->current_team_id = $team->id;
-        $supportUser->save();
+        // Add users to team with roles and permissions
+        $team->members()->attach($teamOwner->id, [
+            'role' => 'team-owner',
+            'permissions' => json_encode(['manage_campaigns', 'manage_budgets', 'manage_members'])
+        ]);
+        
+        $team->members()->attach($marketingManager->id, [
+            'role' => 'marketing-manager',
+            'permissions' => json_encode(['manage_campaigns', 'manage_budgets'])
+        ]);
+        
+        $team->members()->attach($supportAgent->id, [
+            'role' => 'support',
+            'permissions' => json_encode([])
+        ]);
 
-        Schema::enableForeignKeyConstraints();
+        // Assign roles with team context
+        $admin->roles()->attach(Role::where('name', 'admin')->first());
+        
+        $teamOwnerRole = Role::where('name', 'team-owner')->first();
+        $teamOwner->roles()->attach($teamOwnerRole->id, ['team_id' => $team->id]);
+        
+        $marketingManagerRole = Role::where('name', 'marketing-manager')->first();
+        $marketingManager->roles()->attach($marketingManagerRole->id, ['team_id' => $team->id]);
+        
+        $supportRole = Role::where('name', 'support')->first();
+        $supportAgent->roles()->attach($supportRole->id, ['team_id' => $team->id]);
+        
+        $customerRole = Role::where('name', 'customer')->first();
+        $customer->roles()->attach($customerRole->id);
     }
 }

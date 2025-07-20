@@ -1,8 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 @import 'mobile.css';
+@import 'custom.css';
 
 [x-cloak] {
     display: none !important;

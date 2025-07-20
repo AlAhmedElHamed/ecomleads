@@ -69,33 +69,27 @@ return new class extends Migration
 
         Schema::create('payment_methods', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('team_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('team_id')->constrained()->onDelete('cascade');
             $table->string('type');
-            $table->string('provider')->nullable();
-            $table->string('email')->nullable();
-            $table->string('brand')->nullable();
-            $table->string('last4')->nullable();
-            $table->integer('exp_month')->nullable();
-            $table->integer('exp_year')->nullable();
+            $table->string('provider');
+            $table->string('last_four', 4);
+            $table->integer('expiry_month');
+            $table->integer('expiry_year');
             $table->boolean('is_default')->default(false);
-            $table->json('metadata')->nullable();
+            $table->string('card_type')->nullable();
+            $table->string('holder_name')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
 
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('team_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('payment_method_id')->nullable()->constrained()->nullOnDelete();
-            $table->morphs('payable');
-            $table->string('status');
-            $table->string('type');
-            $table->string('description')->nullable();
+            $table->foreignId('team_id')->constrained()->onDelete('cascade');
+            $table->foreignId('payment_method_id')->nullable()->constrained()->onDelete('set null');
             $table->decimal('amount', 10, 2);
-            $table->decimal('refunded_amount', 10, 2)->default(0);
-            $table->string('currency')->default('USD');
-            $table->string('payment_type');
-            $table->string('transaction_id')->nullable();
+            $table->string('currency', 3);
+            $table->string('status');
+            $table->string('transaction_id')->unique();
             $table->json('metadata')->nullable();
             $table->timestamps();
             $table->softDeletes();

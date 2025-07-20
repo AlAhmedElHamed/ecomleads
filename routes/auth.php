@@ -21,4 +21,12 @@ Route::middleware(['auth'])->group(function () {
     
     Route::post('2fa/recovery-codes', [TwoFactorAuthController::class, 'regenerateRecoveryCodes'])
         ->name('2fa.recovery-codes');
+
+    // Social Media Auth Routes
+    Route::prefix('auth')->name('auth.')->group(function () {
+        Route::get('{platform}/redirect', [\App\Http\Controllers\Auth\SocialAuthController::class, 'redirect'])
+            ->name('social.redirect');
+        Route::get('{platform}/callback', [\App\Http\Controllers\Auth\SocialAuthController::class, 'callback'])
+            ->name('social.callback');
+    });
 });

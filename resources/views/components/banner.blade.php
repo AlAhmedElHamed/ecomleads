@@ -31,13 +31,13 @@
                             bg-red-800
                         @endif">
                         @if($style === 'success')
-                            <x-heroicon name="check-circle" class="h-6 w-6 text-white" />
+                            @svg('heroicon-o-check-circle', 'h-6 w-6 text-white')
                         @elseif($style === 'info')
-                            <x-heroicon name="information-circle" class="h-6 w-6 text-white" />
+                            @svg('heroicon-o-information-circle', 'h-6 w-6 text-white')
                         @elseif($style === 'warning')
-                            <x-heroicon name="exclamation" class="h-6 w-6 text-white" />
+                            @svg('heroicon-o-exclamation-triangle', 'h-6 w-6 text-white')
                         @elseif($style === 'error')
-                            <x-heroicon name="x-circle" class="h-6 w-6 text-white" />
+                            @svg('heroicon-o-x-circle', 'h-6 w-6 text-white')
                         @endif
                     </span>
                     <p class="ml-3 truncate font-medium text-white">
@@ -48,7 +48,7 @@
                 <div class="order-2 flex-shrink-0 sm:order-3 sm:ml-2">
                     <button @click="show = false" type="button" class="-mr-1 flex rounded-md p-2 hover:bg-opacity-20 hover:bg-black focus:outline-none focus:ring-2 focus:ring-white">
                         <span class="sr-only">Dismiss</span>
-                        <x-heroicon name="x-mark" class="h-6 w-6 text-white" />
+                        @svg('heroicon-o-x-mark', 'h-6 w-6 text-white')
                     </button>
                 </div>
             </div>

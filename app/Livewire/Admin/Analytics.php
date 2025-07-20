@@ -119,9 +119,18 @@ class Analytics extends Component
 
     protected function getTeamPerformance()
     {
-        return Team::withCount(['leads' => function ($query) {
-                $query->where('created_at', '>=', now()->sub($this->dateRange));
-            }])
+        return Team::select('teams.*')
+            ->addSelect(DB::raw('(
+                SELECT COUNT(*) 
+                FROM leads 
+                INNER JOIN marketing_campaigns ON marketing_campaigns.id = leads.campaign_id 
+                WHERE teams.id = marketing_campaigns.team_id 
+                AND leads.created_at >= ? 
+                AND leads.deleted_at IS NULL 
+                AND marketing_campaigns.deleted_at IS NULL
+            ) as leads_count'))
+            ->addBinding(now()->sub($this->dateRange), 'select')
+            ->whereNull('teams.deleted_at')
             ->orderByDesc('leads_count')
             ->limit(5)
             ->get();

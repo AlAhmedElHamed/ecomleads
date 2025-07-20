@@ -43,7 +43,7 @@
                             <div>
                                 <button type="button" class="flex rounded-full bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2" id="user-menu-button" x-ref="button" @click="open = !open">
                                     <span class="sr-only">Open user menu</span>
-                                    <img class="h-8 w-8 rounded-full" src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}">
+                                    <img class="h-8 w-8 rounded-full" src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}">
                                 </button>
                             </div>
 
@@ -60,15 +60,14 @@
                                  aria-labelledby="user-menu-button"
                                  tabindex="-1"
                                  @click.away="open = false">
-                                <x-dropdown-link href="{{ route('profile.show') }}">
+                                <x-dropdown-link href="{{ route('user.profile') }}">
                                     {{ __('Profile') }}
                                 </x-dropdown-link>
 
-                                @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
-                                    <x-dropdown-link href="{{ route('api-tokens.index') }}">
-                                        {{ __('API Tokens') }}
-                                    </x-dropdown-link>
-                                @endif
+                                <!-- Settings -->
+                                <x-dropdown-link href="{{ route('user.settings') }}">
+                                    {{ __('Settings') }}
+                                </x-dropdown-link>
 
                                 <div class="border-t border-gray-200 dark:border-gray-700"></div>
 

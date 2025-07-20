@@ -30,12 +30,18 @@ class Dashboard extends Component
 
     public function mount(Team $team)
     {
+        if (!auth()->user()->can('view_campaigns', $team)) {
+            abort(403);
+        }
         $this->team = $team;
         $this->loadInitialData();
     }
 
     protected function loadInitialData()
     {
+        if (!auth()->user()->can('view_analytics', $this->team)) {
+            abort(403);
+        }
         // Load only essential metrics first
         $this->metrics = $this->cacheService->getOrSet(
             "marketing_metrics_{$this->team->id}",
@@ -48,6 +54,9 @@ class Dashboard extends Component
 
     public function loadChartData()
     {
+        if (!auth()->user()->can('view_analytics', $this->team)) {
+            abort(403);
+        }
         // Lazy load chart data
         $this->campaignPerformance = $this->cacheService->getOrSet(
             "campaign_performance_{$this->team->id}",

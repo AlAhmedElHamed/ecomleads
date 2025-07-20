@@ -8,7 +8,11 @@ use App\Models\Ticket;
 use App\Models\Article;
 use App\Models\Activity;
 use Livewire\Component;
+use App\Services\Support\MetricsService;
+use App\Models\Support\AgentPerformanceMetric;
+use App\Models\Support\QualityAssessmentRecord;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
 class SupportMetrics extends Component
@@ -21,9 +25,37 @@ class SupportMetrics extends Component
     public array $satisfaction = [];
     public array $performance = [];
 
+    // Quality Assessment Modal
+    public $showQualityAssessmentModal = false;
+    public $selectedTicket = null;
+    public $communicationScore;
+    public $technicalScore;
+    public $processScore;
+    public $resolutionScore;
+    public $assessmentFeedback;
+    public $assessmentDetails = [];
+
+    // Satisfaction Modal
+    public $showSatisfactionModal = false;
+    public $satisfactionRating;
+    public $satisfactionFeedback;
+    public $surveyResponses = [];
+
     protected $queryString = [
         'timeframe' => ['except' => 'today'],
         'agentId' => ['except' => ''],
+    ];
+
+    protected $rules = [
+        'communicationScore' => 'required|numeric|min:0|max:100',
+        'technicalScore' => 'required|numeric|min:0|max:100',
+        'processScore' => 'required|numeric|min:0|max:100',
+        'resolutionScore' => 'required|numeric|min:0|max:100',
+        'assessmentFeedback' => 'nullable|string|max:1000',
+        'assessmentDetails' => 'array',
+        'satisfactionRating' => 'required|integer|min:1|max:5',
+        'satisfactionFeedback' => 'nullable|string|max:1000',
+        'surveyResponses' => 'array',
     ];
 
     public function mount(Team $team)
@@ -43,6 +75,79 @@ class SupportMetrics extends Component
         $this->trends = $this->calculateTrends();
         $this->satisfaction = $this->calculateSatisfaction();
         $this->performance = $this->calculatePerformance();
+    }
+
+    public function recordQualityAssessment()
+    {
+        $this->validate([
+            'communicationScore' => $this->rules['communicationScore'],
+            'technicalScore' => $this->rules['technicalScore'],
+            'processScore' => $this->rules['processScore'],
+            'resolutionScore' => $this->rules['resolutionScore'],
+            'assessmentFeedback' => $this->rules['assessmentFeedback'],
+        ]);
+
+        try {
+            $metricsService = app(MetricsService::class);
+            $metricsService->recordQualityAssessment(
+                Ticket::find($this->selectedTicket),
+                Auth::user(),
+                [
+                    'communication' => $this->communicationScore,
+                    'technical' => $this->technicalScore,
+                    'process' => $this->processScore,
+                    'resolution' => $this->resolutionScore,
+                ],
+                $this->assessmentFeedback,
+                $this->assessmentDetails
+            );
+
+            $this->showQualityAssessmentModal = false;
+            $this->reset(['communicationScore', 'technicalScore', 'processScore', 'resolutionScore', 'assessmentFeedback', 'assessmentDetails']);
+            $this->dispatchBrowserEvent('metrics-updated');
+            $this->loadMetrics(); // Refresh metrics after recording
+        } catch (\Exception $e) {
+            $this->addError('assessment', $e->getMessage());
+        }
+    }
+
+    public function recordSatisfaction()
+    {
+        $this->validate([
+            'satisfactionRating' => $this->rules['satisfactionRating'],
+            'satisfactionFeedback' => $this->rules['satisfactionFeedback'],
+        ]);
+
+        try {
+            $metricsService = app(MetricsService::class);
+            $metricsService->recordSatisfaction(
+                Ticket::find($this->selectedTicket),
+                $this->satisfactionRating,
+                $this->satisfactionFeedback,
+                $this->surveyResponses
+            );
+
+            $this->showSatisfactionModal = false;
+            $this->reset(['satisfactionRating', 'satisfactionFeedback', 'surveyResponses']);
+            $this->dispatchBrowserEvent('metrics-updated');
+            $this->loadMetrics(); // Refresh metrics after recording
+        } catch (\Exception $e) {
+            $this->addError('satisfaction', $e->getMessage());
+        }
+    }
+
+    public function getQualityAssessments()
+    {
+        if (!$this->agentId) {
+            return collect();
+        }
+
+        $dateRange = $this->getDateRange();
+        return QualityAssessmentRecord::forAgent(User::find($this->agentId))
+            ->forPeriod($dateRange[0], $dateRange[1])
+            ->with(['assessor', 'ticket'])
+            ->latest()
+            ->get();
     }
 
     protected function calculateMetrics(): array
@@ -318,8 +423,9 @@ class SupportMetrics extends Component
             ->where('team_id', $this->team->id)
             ->get();
 
-        return view('livewire.support.support-metrics', [
+        return view('livewire.support.metrics-manager', [
             'agents' => $agents,
-        ]);
+            'qualityAssessments' => $this->getQualityAssessments(),
+        ])->layout('layouts.app');
     }
 }

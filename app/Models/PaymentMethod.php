@@ -2,36 +2,43 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentMethod extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'type',
-        'brand',
-        'last4',
-        'exp_month',
-        'exp_year',
-        'provider',
-        'email',
         'team_id',
+        'type',
+        'provider',
+        'last_four',
+        'expiry_month',
+        'expiry_year',
         'is_default',
-        'metadata',
+        'card_type',
+        'holder_name'
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
-        'metadata' => 'array',
-        'exp_month' => 'integer',
-        'exp_year' => 'integer',
+        'expiry_month' => 'integer',
+        'expiry_year' => 'integer'
     ];
 
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    public function isExpired()
+    {
+        $expiryDate = now()->setYear($this->expiry_year)
+                          ->setMonth($this->expiry_month)
+                          ->endOfMonth();
+        return $expiryDate->isPast();
     }
 }

@@ -48,44 +48,44 @@ trait HasRoles
             'checking_role' => $roleName,
             'user_roles' => $this->roles()->pluck('name')->toArray(),
             'current_team_id' => $this->currentTeam?->id,
-            'role_exists' => $this->roles()
-                ->where('name', $roleName)
-                ->when($this->currentTeam, function($query) {
-                    return $query->where(function($q) {
-                        $q->whereNull('team_id')
-                          ->orWhere('team_id', $this->currentTeam->id);
-                    });
-                })
-                ->exists(),
-            'role_query' => $this->roles()
-                ->where('name', $roleName)
-                ->when($this->currentTeam, function($query) {
-                    return $query->where(function($q) {
-                        $q->whereNull('team_id')
-                          ->orWhere('team_id', $this->currentTeam->id);
-                    });
-                })
-                ->toSql(),
-            'role_query_bindings' => $this->roles()
-                ->where('name', $roleName)
-                ->when($this->currentTeam, function($query) {
-                    return $query->where(function($q) {
-                        $q->whereNull('team_id')
-                          ->orWhere('team_id', $this->currentTeam->id);
-                    });
-                })
-                ->getBindings(),
         ]);
 
-        return $this->roles()
+        // First check for global roles (not team-specific)
+        $hasGlobalRole = $this->roles()
             ->where('name', $roleName)
-            ->when($this->currentTeam, function($query) {
-                return $query->where(function($q) {
-                    $q->whereNull('team_id')
-                      ->orWhere('team_id', $this->currentTeam->id);
-                });
-            })
+            ->whereNull('team_id')
             ->exists();
+
+        if ($hasGlobalRole) {
+            return true;
+        }
+
+        // Then check for team-specific roles if there's a current team
+        if ($this->currentTeam) {
+            return $this->roles()
+                ->where('name', $roleName)
+                ->where('team_id', $this->currentTeam->id)
+                ->exists();
+        }
+
+        return false;
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        // Super admin has all permissions
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        // Check if any of the user's roles have this permission
+        foreach ($this->roles as $role) {
+            if (in_array($permission, $role->permissions ?? [])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function removeRole(string $roleName): void

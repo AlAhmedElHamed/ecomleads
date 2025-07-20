@@ -31,11 +31,17 @@ class CampaignManager extends Component
 
     public function mount(Team $team)
     {
+        if (!auth()->user()->can('manage_campaigns', $team)) {
+            abort(403);
+        }
         $this->team = $team;
     }
 
     public function createCampaign()
     {
+        if (!auth()->user()->can('create_campaigns', $this->team)) {
+            abort(403);
+        }
         $this->editingCampaign = new Campaign();
         $this->editingCampaign->team_id = $this->team->id;
         $this->dispatch('open-modal', 'campaign-form');
@@ -43,12 +49,18 @@ class CampaignManager extends Component
 
     public function editCampaign(Campaign $campaign)
     {
+        if (!auth()->user()->can('manage_campaigns', $this->team)) {
+            abort(403);
+        }
         $this->editingCampaign = $campaign;
         $this->dispatch('open-modal', 'campaign-form');
     }
 
     public function saveCampaign()
     {
+        if (!auth()->user()->can('manage_campaigns', $this->team)) {
+            abort(403);
+        }
         $this->validate();
         $this->editingCampaign->save();
         $this->dispatch('close-modal', 'campaign-form');
@@ -60,6 +72,9 @@ class CampaignManager extends Component
 
     public function toggleCampaignStatus(Campaign $campaign)
     {
+        if (!auth()->user()->can('manage_campaigns', $this->team)) {
+            abort(403);
+        }
         $campaign->status = $campaign->status === 'active' ? 'paused' : 'active';
         $campaign->save();
         $this->dispatch('notify', [

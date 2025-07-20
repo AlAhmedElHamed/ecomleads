@@ -18,10 +18,16 @@ return new class extends Migration
                 $table->text('description');
                 $table->string('status')->default('open');
                 $table->string('priority')->default('medium');
+                $table->string('type')->default('general');
                 $table->string('category');
+                $table->string('source')->default('web');
+                $table->string('reference_number')->unique();
                 $table->timestamp('due_date')->nullable();
                 $table->text('resolution')->nullable();
                 $table->timestamp('resolution_time')->nullable();
+                $table->timestamp('first_response_time')->nullable();
+                $table->unsignedTinyInteger('satisfaction_rating')->nullable();
+                $table->json('tags')->nullable();
                 $table->json('metadata')->nullable();
                 $table->timestamps();
                 $table->softDeletes();

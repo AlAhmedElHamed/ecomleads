@@ -41,6 +41,11 @@ use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Auth\TwoFactorVerify;
 use App\Livewire\Auth\Logout;
+use App\Http\Controllers\Campaigns\DynamicContentController;
+use App\Http\Controllers\Marketing\DashboardController;
+use App\Http\Controllers\Marketing\CampaignController;
+use App\Http\Controllers\Marketing\TemplateController;
+use App\Http\Controllers\Marketing\AnalyticsController;
 
 require __DIR__.'/auth.php';
 
@@ -59,7 +64,12 @@ Route::middleware('guest')->group(function () {
 // Auth routes
 Route::middleware('auth')->group(function () {
     Route::post('logout', App\Livewire\Auth\Logout::class)->name('logout');
-    Route::get('profile', App\Livewire\Profile\ShowProfile::class)->name('profile');
+
+    // User routes
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('profile', App\Livewire\User\Profile::class)->name('profile');
+        Route::get('settings', App\Livewire\User\Settings::class)->name('settings');
+    });
 
     // Facebook Auth
     Route::get('auth/facebook', [FacebookController::class, 'redirect'])->name('facebook.auth');
@@ -69,45 +79,51 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         // Dashboard
         Route::get('/dashboard', App\Livewire\Admin\Dashboard::class)->name('dashboard');
-        
+
         // Teams Management
         Route::get('/teams', App\Livewire\Admin\Teams\TeamsList::class)->name('teams.index');
         Route::get('/teams/create', App\Livewire\Admin\Teams\CreateTeam::class)->name('teams.create');
         Route::get('/teams/{team}', App\Livewire\Admin\Teams\ShowTeam::class)->name('teams.show');
         Route::get('/teams/{team}/edit', App\Livewire\Admin\Teams\EditTeam::class)->name('teams.edit');
-        
+
         // Users Management
         Route::get('/users', App\Livewire\Admin\Users\UsersList::class)->name('users.index');
         Route::get('/users/create', App\Livewire\Admin\Users\CreateUser::class)->name('users.create');
         Route::get('/users/{user}', App\Livewire\Admin\Users\ShowUser::class)->name('users.show');
         Route::get('/users/{user}/edit', App\Livewire\Admin\Users\EditUser::class)->name('users.edit');
-        
+
         // Analytics
         Route::get('/analytics', App\Livewire\Admin\Analytics::class)->name('analytics');
-        
+
         // A/B Tests
         Route::get('/ab-tests', App\Livewire\Admin\AbTests\AbTestsList::class)->name('ab-tests.index');
         Route::get('/ab-tests/create', App\Livewire\Admin\AbTests\CreateAbTest::class)->name('ab-tests.create');
         Route::get('/ab-tests/{abTest}', App\Livewire\Admin\AbTests\ShowAbTest::class)->name('ab-tests.show');
         Route::get('/ab-tests/{abTest}/edit', App\Livewire\Admin\AbTests\EditAbTest::class)->name('ab-tests.edit');
-        
+
         // Role Management
         Route::get('/roles', App\Livewire\Admin\Roles\RolesList::class)->name('roles.index');
         Route::get('/roles/create', App\Livewire\Admin\Roles\CreateRole::class)->name('roles.create');
         Route::get('/roles/{role}', App\Livewire\Admin\Roles\ShowRole::class)->name('roles.show');
         Route::get('/roles/{role}/edit', App\Livewire\Admin\Roles\EditRole::class)->name('roles.edit');
-        
+
         // System Health
         Route::get('/system-health', App\Livewire\Admin\SystemHealth::class)->name('system-health');
-        
+
         // Settings
         Route::get('/settings', App\Livewire\Admin\Settings\Settings::class)->name('settings');
-        
+
         // Security Settings
         Route::get('/security', App\Livewire\Admin\SecuritySettings::class)->name('security');
-        
+
         // Audit Log
         Route::get('/audit-log', App\Livewire\Admin\AuditLogViewer::class)->name('audit-log');
+
+        // Campaigns Management
+        Route::get('campaigns', App\Livewire\Admin\Campaigns\CampaignsList::class)->name('campaigns.index');
+        Route::get('campaigns/create', App\Livewire\Admin\Campaigns\CreateCampaign::class)->name('campaigns.create');
+        Route::get('campaigns/{campaign}', App\Livewire\Admin\Campaigns\ShowCampaign::class)->name('campaigns.show');
+        Route::get('campaigns/{campaign}/edit', App\Livewire\Admin\Campaigns\EditCampaign::class)->name('campaigns.edit');
 
         // Marketing Campaigns
         Route::get('/marketing-campaigns', App\Livewire\Admin\MarketingCampaigns\CampaignsList::class)->name('marketing-campaigns.index');
@@ -117,225 +133,213 @@ Route::middleware('auth')->group(function () {
     });
 
     // Team routes
-    Route::middleware(['auth', 'role:team-owner'])->prefix('team')->name('team.')->group(function () {
+    Route::middleware(['auth', 'role:team-owner,marketing-manager,support'])->prefix('team')->name('team.')->group(function () {
+        // Dashboard
         Route::get('/dashboard', App\Livewire\Team\Dashboard::class)->name('dashboard');
-        Route::get('/billing', [App\Http\Controllers\Team\BillingController::class, 'index'])->name('billing');
-        Route::get('/members', [App\Http\Controllers\Team\MemberController::class, 'index'])->name('members');
-        Route::get('/members/{user}', [App\Http\Controllers\Team\MemberController::class, 'show'])->name('members.show');
-        Route::get('/campaigns', [App\Http\Controllers\Team\CampaignController::class, 'index'])->name('campaigns');
-        Route::get('/analytics', [App\Http\Controllers\Team\AnalyticsController::class, 'index'])->name('analytics');
-        Route::get('/settings', [App\Http\Controllers\Team\SettingsController::class, 'index'])->name('settings');
-        Route::get('/activity', App\Livewire\Team\MemberActivity::class)->name('activity');
-        Route::get('leads/distribution', App\Livewire\Team\LeadDistribution::class)->name('leads.distribution');
-        Route::get('collaboration', App\Livewire\Team\CollaborationTools::class)->name('collaboration');
-        Route::get('metrics', App\Livewire\Team\PerformanceMetrics::class)->name('metrics');
-        Route::get('chat', App\Livewire\Team\TeamChat::class)->name('chat');
-        Route::get('tasks', App\Livewire\Team\TaskBoard::class)->name('tasks');
+
+        // Analytics & Tracking
+        Route::get('/analytics', App\Livewire\Team\Analytics::class)->name('analytics');
+        
+        // Campaigns
+        Route::get('/campaigns', App\Livewire\Team\Campaigns::class)->name('campaigns');
+        Route::get('/campaigns/create', App\Livewire\Team\Campaigns\Create::class)->name('campaigns.create');
+        Route::get('/campaigns/{campaign}', App\Livewire\Team\Campaigns\Show::class)->name('campaigns.show');
+        Route::get('/campaigns/{campaign}/edit', App\Livewire\Team\Campaigns\Edit::class)->name('campaigns.edit');
+        
+        // Team Members
+        Route::get('/members', App\Livewire\Team\Members::class)->name('members');
+        Route::get('/members/{user}', App\Livewire\Team\Members\Show::class)->name('members.show');
+        
+        // Communication Hub
+        Route::get('/communication', App\Livewire\Team\Communication::class)->name('communication');
+        
+        // Brand Assets
+        Route::get('/brand-assets', App\Livewire\Team\BrandAssets::class)->name('brand-assets');
+        
+        // Reports & Analytics
+        Route::get('/reports', App\Livewire\Team\Reports::class)->name('reports');
+        
+        // Billing & Subscription
+        Route::get('/billing', App\Livewire\Team\Billing::class)->name('billing');
+        
+        // Team Settings
+        Route::get('/settings', App\Livewire\Team\Settings::class)->name('settings');
+        
+        // Performance
+        Route::get('/performance', App\Livewire\Team\Performance::class)->name('performance');
+        
+        // Lead Management
+        Route::get('/leads', App\Livewire\Team\Leads::class)->name('leads');
+        
+        // Budget & Billing
+        Route::get('/budget', App\Livewire\Team\Budget::class)->name('budget');
+        
+        // Performance Metrics
+        Route::get('/performance', App\Livewire\Team\Performance::class)->name('performance');
+        
+        // Reporting Center
+        Route::get('/reports', App\Livewire\Team\Reports::class)->name('reports');
+        
+        // Communication Hub
+        Route::get('/communication', App\Livewire\Team\Communication::class)->name('communication');
+        
+        // Brand Asset Management
+        Route::get('/brand-assets', App\Livewire\Team\BrandAssets::class)->name('brand-assets');
+        
+        // Team Workspace
+        Route::get('/workspace', App\Livewire\Team\Workspace::class)->name('workspace');
+        
+        // Audit & Security
+        Route::get('/audit', App\Livewire\Team\Audit::class)->name('audit');
+        
+        // Integration Management
+        Route::get('/integrations', App\Livewire\Team\Integrations::class)->name('integrations');
+        Route::get('/analytics-tracking', App\Livewire\Team\AnalyticsTracking::class)->name('analytics-tracking');
+        Route::get('/communication-hub', App\Livewire\Team\CommunicationHub::class)->name('communication-hub');
+        Route::get('/members/{user}', App\Livewire\Team\Member::class)->name('members.show');
+        Route::get('/budget', App\Livewire\Team\Billing::class)->name('budget');
+        Route::get('/leads', App\Livewire\Team\LeadDistribution::class)->name('leads');
+        Route::get('/settings', App\Livewire\Team\Settings::class)->name('settings');
+        Route::get('/integrations', App\Livewire\Team\SocialMediaIntegrations::class)->name('integrations');
 
         // Team Management
-        Route::post('/members/invite', [App\Http\Controllers\Team\MemberController::class, 'invite'])->name('members.invite');
+        Route::post('/members/invite', App\Livewire\Team\InviteMember::class)->name('members.invite');
         Route::delete('/members/{user}', [App\Http\Controllers\Team\MemberController::class, 'remove'])->name('members.remove');
         Route::put('/members/{user}/role', [App\Http\Controllers\Team\MemberController::class, 'updateRole'])->name('members.role.update');
     });
 
     // Marketing routes
-    Route::middleware('role:marketing_manager')->prefix('marketing')->name('marketing.')->group(function () {
-        Route::get('/dashboard', App\Livewire\Marketing\Dashboard::class)->name('dashboard');
+    Route::middleware('role:marketing-manager')->prefix('marketing')->name('marketing.')->group(function () {
+        Route::get('/dashboard', [App\Http\Controllers\Marketing\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/campaigns', [App\Http\Controllers\Marketing\CampaignController::class, 'index'])->name('campaigns.index');
+        Route::get('/campaigns/{campaign}', [App\Http\Controllers\Marketing\CampaignController::class, 'show'])->name('campaigns.show');
+        Route::get('/campaigns/{campaign}/edit', [App\Http\Controllers\Marketing\CampaignController::class, 'edit'])->name('campaigns.edit');
+        Route::get('/campaigns/{campaign}/content', [App\Http\Controllers\Marketing\CampaignController::class, 'content'])->name('campaigns.content');
+        Route::get('/templates', [App\Http\Controllers\Marketing\TemplateController::class, 'index'])->name('templates');
+        Route::get('/analytics', [App\Http\Controllers\Marketing\AnalyticsController::class, 'index'])->name('analytics');
     });
 
     // Support routes
-    Route::middleware('role:support_staff')->prefix('support')->name('support.')->group(function () {
+    Route::middleware('role:support')->prefix('support')->name('support.')->group(function () {
         Route::get('/dashboard', App\Livewire\Support\Dashboard::class)->name('dashboard');
+        Route::get('/metrics', App\Livewire\Support\SupportMetrics::class)->name('metrics');
+        Route::get('/knowledge-base', App\Livewire\Support\KnowledgeBaseList::class)->name('knowledge-base');
+        Route::get('/tickets', App\Livewire\Support\TicketList::class)->name('tickets');
+        Route::get('/tickets/create', App\Livewire\Support\CreateTicket::class)->name('tickets.create');
+        Route::get('/tickets/{ticket}', App\Livewire\Support\ShowTicket::class)->name('tickets.show');
+        Route::get('/users', App\Livewire\Support\UserList::class)->name('users');
     });
 
     // Social Accounts
-    Route::get('social-accounts', [App\Livewire\SocialAccounts\ManageSocialAccounts::class, '__invoke'])->name('social-accounts');
+    Route::get('social-accounts', App\Livewire\SocialAccounts\ManageSocialAccounts::class)->name('social-accounts');
 
     // Campaigns
-    Route::get('campaigns', [App\Livewire\Campaigns\ManageCampaigns::class, '__invoke'])->name('campaigns');
-    Route::get('campaigns/create', [App\Livewire\Campaigns\CreateSocialCampaign::class, '__invoke'])->name('campaigns.create');
-    Route::get('campaigns/{campaign}/edit', [App\Livewire\Campaigns\EditCampaign::class, '__invoke'])->name('campaigns.edit');
-    Route::get('campaigns/{campaign}/ad-sets/create', [App\Livewire\AdSets\CreateAdSet::class, '__invoke'])->name('campaigns.ad-sets.create');
-    Route::get('campaigns/{campaign}/ad-sets/{adSet}/creatives/create', [App\Livewire\Creatives\CreateCreative::class, '__invoke'])->name('campaigns.ad-sets.creatives.create');
-    Route::get('campaigns/{campaign}/dynamic-content', [App\Livewire\Campaigns\DynamicContent::class, '__invoke'])->name('campaigns.dynamic-content');
+    Route::get('campaigns', App\Livewire\Campaigns\ManageCampaigns::class)->name('campaigns');
+    Route::get('campaigns/create', App\Livewire\Campaigns\CreateSocialCampaign::class)->name('campaigns.create');
+    Route::get('campaigns/{campaign}/edit', App\Livewire\Campaigns\EditCampaign::class)->name('campaigns.edit');
+    Route::get('campaigns/{campaign}/ad-sets/create', App\Livewire\AdSets\CreateAdSet::class)->name('campaigns.ad-sets.create');
+    Route::get('campaigns/{campaign}/ad-sets/{adSet}/creatives/create', App\Livewire\Creatives\CreateCreative::class)->name('campaigns.ad-sets.creatives.create');
+    Route::get('campaigns/{campaign}/dynamic-content', [App\Http\Controllers\Campaigns\DynamicContentController::class, 'index'])->name('campaigns.dynamic-content');
 
     // Lead Forms
-    Route::get('lead-forms', [App\Livewire\LeadForms\ManageLeadForms::class, '__invoke'])->name('lead-forms.index');
-    Route::get('lead-forms/create', [App\Livewire\LeadForms\CreateLeadForm::class, '__invoke'])->name('lead-forms.create');
+    Route::get('lead-forms', App\Livewire\LeadForms\ManageLeadForms::class)->name('lead-forms.index');
+    Route::get('lead-forms/create', App\Livewire\LeadForms\CreateLeadForm::class)->name('lead-forms.create');
 
     // Leads
-    Route::get('leads', [App\Livewire\Leads\LeadsList::class, '__invoke'])->name('leads.index');
-    Route::get('leads/create', [App\Livewire\Leads\CreateLead::class, '__invoke'])->name('leads.create');
+    Route::get('leads', App\Livewire\Leads\LeadsList::class)->name('leads.index');
+    Route::get('leads/create', App\Livewire\Leads\CreateLead::class)->name('leads.create');
 
     // Budgets
-    Route::get('budgets', [App\Livewire\Budgets\ManageBudgets::class, '__invoke'])->name('budgets.index');
-    Route::get('budgets/create', [App\Livewire\Budgets\CreateBudget::class, '__invoke'])->name('budgets.create');
+    Route::get('budgets', App\Livewire\Budgets\ManageBudgets::class)->name('budgets.index');
+    Route::get('budgets/create', App\Livewire\Budgets\CreateBudget::class)->name('budgets.create');
 
     // Schedules
-    Route::get('schedules', [App\Livewire\Schedules\ManageSchedules::class, '__invoke'])->name('schedules.index');
-    Route::get('schedules/create', [App\Livewire\Schedules\CreateSchedule::class, '__invoke'])->name('schedules.create');
+    Route::get('schedules', App\Livewire\Schedules\ManageSchedules::class)->name('schedules.index');
+    Route::get('schedules/create', App\Livewire\Schedules\CreateSchedule::class)->name('schedules.create');
 
     // A/B Tests
-    Route::get('ab-tests', [App\Livewire\AbTests\ManageAbTests::class, '__invoke'])->name('ab-tests.index');
-    Route::get('ab-tests/create', [App\Livewire\AbTests\CreateAbTest::class, '__invoke'])->name('ab-tests.create');
-    Route::get('ab-tests/{abTest}/edit', [App\Livewire\AbTests\EditAbTest::class, '__invoke'])->name('ab-tests.edit');
-    Route::get('ab-tests/{abTest}/results', [App\Livewire\AbTests\ViewAbTestResults::class, '__invoke'])->name('ab-tests.results');
+    Route::get('ab-tests', App\Livewire\AbTests\ManageAbTests::class)->name('ab-tests.index');
+    Route::get('ab-tests/create', App\Livewire\AbTests\CreateAbTest::class)->name('ab-tests.create');
+    Route::get('ab-tests/{abTest}/edit', App\Livewire\AbTests\EditAbTest::class)->name('ab-tests.edit');
+    Route::get('ab-tests/{abTest}/results', App\Livewire\AbTests\ViewAbTestResults::class)->name('ab-tests.results');
 
     // Asset Management
-    Route::get('/assets', [App\Livewire\Assets\ManageAssets::class, '__invoke'])->name('assets.index');
+    Route::get('assets', App\Livewire\Assets\ManageAssets::class)->name('assets.index');
+    Route::get('assets/create', [App\Http\Controllers\Assets\AssetController::class, 'create'])->name('assets.create');
+    Route::post('assets', [App\Http\Controllers\Assets\AssetController::class, 'store'])->name('assets.store');
+    Route::get('assets/{asset}/edit', [App\Http\Controllers\Assets\AssetController::class, 'edit'])->name('assets.edit');
+    Route::put('assets/{asset}', [App\Http\Controllers\Assets\AssetController::class, 'update'])->name('assets.update');
+    Route::delete('assets/{asset}', [App\Http\Controllers\Assets\AssetController::class, 'destroy'])->name('assets.destroy');
 
     // User Activity
-    Route::get('/user-activity', [App\Livewire\UserActivity\ActivityMonitor::class, '__invoke'])->name('user-activity');
-    Route::get('/staff-performance', [App\Livewire\Support\StaffPerformance::class, '__invoke'])->name('staff-performance');
+    Route::get('/user-activity', App\Livewire\UserActivity\ActivityMonitor::class)->name('user-activity');
+    Route::get('/staff-performance', App\Livewire\Support\StaffPerformance::class)->name('staff-performance');
+
+    // Notifications
+    Route::get('notifications', App\Livewire\Notification\NotificationList::class)->name('notifications.index');
 
     // Notification Routes
     Route::middleware(['auth'])->group(function () {
-        Route::get('/notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
-        Route::post('/notifications/mark-as-read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
-        Route::delete('/notifications/{id}', [App\Http\Controllers\NotificationController::class, 'destroy'])->name('notifications.destroy');
+        Route::get('/notifications', App\Livewire\Notification\NotificationList::class)->name('notifications.index');
+        Route::get('/notifications/{notification}', App\Livewire\Notification\NotificationList::class)->name('notifications.show');
     });
 
     // Report Routes
-    Route::middleware(['auth'])->prefix('reports')->group(function () {
-        Route::get('/', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
-        Route::get('/create', [App\Http\Controllers\ReportController::class, 'create'])->name('reports.create');
-        Route::get('/{report}', [App\Http\Controllers\ReportController::class, 'show'])->name('reports.show');
-        Route::get('/{report}/edit', [App\Http\Controllers\ReportController::class, 'edit'])->name('reports.edit');
-        Route::delete('/{report}', [App\Http\Controllers\ReportController::class, 'destroy'])->name('reports.destroy');
-    });
-
-    // Support System Routes
-    Route::middleware(['auth:sanctum', 'verified'])->group(function () {
-        // Tickets
-        Route::get('/tickets', [App\Livewire\Support\TicketList::class, '__invoke'])->name('tickets.index');
-        Route::get('/tickets/{ticket}', [App\Livewire\Support\TicketDetails::class, '__invoke'])->name('tickets.show');
-
-        // Knowledge Base
-        Route::get('/knowledge-base', [App\Livewire\Support\KnowledgeBaseList::class, '__invoke'])->name('kb.index');
-        Route::get('/knowledge-base/create', [App\Livewire\Support\KnowledgeBaseEditor::class, '__invoke'])->name('kb.create');
-        Route::get('/knowledge-base/{article}/edit', [App\Livewire\Support\KnowledgeBaseEditor::class, '__invoke'])->name('kb.edit');
-        Route::get('/knowledge-base/{article}', [App\Livewire\Support\KnowledgeBaseShow::class, '__invoke'])->name('kb.show');
-
-        // Response Templates
-        Route::get('/templates', [App\Livewire\Support\ResponseTemplates::class, '__invoke'])->name('templates.index');
-
-        // A/B Testing Routes
-        Route::get('/ab-tests', [App\Livewire\AbTests\AbTestManager::class, '__invoke'])->name('ab-tests.index');
-    });
-
-    Route::middleware(['auth:sanctum', 'verified'])->group(function () {
-        Route::get('/', function () {
-            return view('dashboard');
-        })->name('dashboard');
-
-        Route::get('/activity', App\Livewire\User\ActivityDashboard::class)->name('user.activity');
-        Route::get('/activity/reports', App\Livewire\User\ActivityReports::class)->name('user.activity.reports');
-
-        Route::get('/notifications/preferences', App\Livewire\User\NotificationPreferences::class)->name('user.notifications.preferences');
-
-        Route::prefix('support')->group(function () {
-            Route::get('tickets', App\Livewire\Support\TicketManager::class)->name('support.tickets');
-            Route::get('tickets/board', App\Livewire\Support\TicketStatusBoard::class)->name('support.tickets.board');
-            Route::get('team/performance', App\Livewire\Support\TeamPerformance::class)->name('support.team.performance');
-            // Tickets
-            Route::get('/tickets', [App\Livewire\Support\TicketList::class, '__invoke'])->name('tickets.index');
-            Route::get('/tickets/{ticket}', [App\Livewire\Support\TicketDetails::class, '__invoke'])->name('tickets.show');
-
-            // Knowledge Base
-            Route::get('/knowledge-base', [App\Livewire\Support\KnowledgeBaseList::class, '__invoke'])->name('kb.index');
-            Route::get('/knowledge-base/create', [App\Livewire\Support\KnowledgeBaseEditor::class, '__invoke'])->name('kb.create');
-            Route::get('/knowledge-base/{article}/edit', [App\Livewire\Support\KnowledgeBaseEditor::class, '__invoke'])->name('kb.edit');
-            Route::get('/knowledge-base/{article}', [App\Livewire\Support\KnowledgeBaseShow::class, '__invoke'])->name('kb.show');
-
-            // Response Templates
-            Route::get('/templates', [App\Livewire\Support\ResponseTemplates::class, '__invoke'])->name('templates.index');
-
-            // A/B Testing Routes
-            Route::get('/ab-tests', [App\Livewire\AbTests\AbTestManager::class, '__invoke'])->name('ab-tests.index');
-        });
-
-        Route::prefix('testing')->name('testing.')->group(function () {
-            Route::get('/ab-test/create', App\Livewire\Testing\ABTestCreator::class)->name('ab-test.create');
-            Route::get('/ab-test/{testId}/edit', App\Livewire\Testing\ABTestCreator::class)->name('ab-test.edit');
-            Route::get('/ab-test/{test}/monitor', App\Livewire\Testing\ABTestMonitor::class)->name('ab-test.monitor');
-            Route::get('/ab-test/{test}/results', App\Livewire\Testing\ABTestResults::class)->name('ab-test.results');
-            Route::get('/ab-test/{test}/variants', App\Livewire\Testing\VariantManager::class)->name('ab-test.variants');
-            Route::get('/ab-test/{test}/analysis', App\Livewire\Testing\StatisticalAnalysis::class)->name('ab-test.analysis');
-        });
-    });
-
-    // Reports Routes
     Route::middleware(['auth'])->prefix('reports')->name('reports.')->group(function () {
-        Route::get('/', [App\Livewire\Reports\ReportCenter::class, '__invoke'])->name('index');
-        Route::get('/exports/{export}/download', function (\App\Models\ReportExport $export) {
-            abort_unless($export->user_id === auth()->id(), 403);
-            return Storage::download($export->file_path);
-        })->name('exports.download');
-
-        Route::get('/snapshots/{snapshot}', function (\App\Models\ReportSnapshot $snapshot) {
-            abort_unless($snapshot->user_id === auth()->id(), 403);
-            return response()->json($snapshot->data);
-        })->name('snapshots.view');
+        Route::get('/', App\Livewire\Reports\ReportList::class)->name('index');
+        Route::get('/{report}/export', App\Livewire\Reports\DownloadExport::class)->name('export');
+        Route::get('/exports/{export}/download', App\Livewire\Reports\DownloadExport::class)->name('exports.download');
+        Route::get('/snapshots/{snapshot}', App\Livewire\Reports\ViewSnapshot::class)->name('snapshots.view');
+        Route::get('/custom', App\Livewire\Reports\ReportCenter::class)->name('custom');
+        Route::get('/custom/{report}', App\Livewire\Reports\ReportCenter::class)->name('edit');
+        Route::get('/custom/{report}/show', App\Livewire\Reports\ReportCenter::class)->name('show');
     });
 
     // Admin Routes
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', App\Livewire\Admin\Dashboard::class)->name('dashboard');
         Route::get('analytics', App\Livewire\Admin\Analytics::class)->name('analytics');
-        Route::get('leads', App\Livewire\Admin\Leads\LeadsList::class)->name('leads.index');
-        Route::get('reports', App\Livewire\Admin\Reports\ReportsList::class)->name('reports.index');
-        Route::get('teams', App\Livewire\Admin\Teams\TeamsList::class)->name('teams.index');
+        Route::get('audit-log', App\Livewire\Admin\AuditLog::class)->name('audit-log');
+        Route::get('settings', App\Livewire\Admin\Settings::class)->name('settings');
+        Route::get('system-health', App\Livewire\Admin\SystemHealth::class)->name('system-health');
+        
+        // Users Management
         Route::get('users', App\Livewire\Admin\Users\UsersList::class)->name('users.index');
         Route::get('users/create', App\Livewire\Admin\Users\CreateUser::class)->name('users.create');
         Route::get('users/{user}', App\Livewire\Admin\Users\ShowUser::class)->name('users.show');
         Route::get('users/{user}/edit', App\Livewire\Admin\Users\EditUser::class)->name('users.edit');
-        Route::get('campaigns', App\Livewire\Admin\Campaigns\CampaignsList::class)->name('campaigns.index');
-        Route::get('settings', App\Livewire\Admin\Settings::class)->name('settings');
-        Route::get('audit-log', App\Livewire\Admin\AuditLog::class)->name('audit-log');
-        Route::get('system-health', App\Livewire\Admin\SystemHealth::class)->name('system-health');
+        
+        // Roles Management
         Route::get('roles', App\Livewire\Admin\Roles\RolesList::class)->name('roles.index');
         Route::get('roles/create', App\Livewire\Admin\Roles\CreateRole::class)->name('roles.create');
         Route::get('roles/{role}', App\Livewire\Admin\Roles\ShowRole::class)->name('roles.show');
         Route::get('roles/{role}/edit', App\Livewire\Admin\Roles\EditRole::class)->name('roles.edit');
-    });
 
-    // Team Owner Routes
-    Route::middleware('role:team-owner')->prefix('team')->group(function () {
-        Route::get('/dashboard', App\Livewire\Team\Dashboard::class)->name('team.dashboard');
-        Route::get('/billing', [App\Http\Controllers\Team\BillingController::class, 'index'])->name('team.billing');
-        Route::get('/members', [App\Http\Controllers\Team\MemberController::class, 'index'])->name('team.members');
-        Route::get('/members/{user}', [App\Http\Controllers\Team\MemberController::class, 'show'])->name('team.members.show');
-        Route::get('/campaigns', [App\Http\Controllers\Team\CampaignController::class, 'index'])->name('team.campaigns');
-        Route::get('/analytics', [App\Http\Controllers\Team\AnalyticsController::class, 'index'])->name('team.analytics');
-        Route::get('/settings', [App\Http\Controllers\Team\SettingsController::class, 'index'])->name('team.settings');
-        Route::get('/activity', App\Livewire\Team\MemberActivity::class)->name('team.activity');
-        Route::get('leads/distribution', App\Livewire\Team\LeadDistribution::class)->name('team.leads.distribution');
-        Route::get('collaboration', App\Livewire\Team\CollaborationTools::class)->name('team.collaboration');
-        Route::get('metrics', App\Livewire\Team\PerformanceMetrics::class)->name('team.metrics');
-        Route::get('chat', App\Livewire\Team\TeamChat::class)->name('team.chat');
-        Route::get('tasks', App\Livewire\Team\TaskBoard::class)->name('team.tasks');
+        // Teams Management
+        Route::get('teams', App\Livewire\Admin\Teams\TeamsList::class)->name('teams.index');
+        Route::get('teams/create', App\Livewire\Admin\Teams\CreateTeam::class)->name('teams.create');
+        Route::get('teams/{team}', App\Livewire\Admin\Teams\ShowTeam::class)->name('teams.show');
+        Route::get('teams/{team}/edit', App\Livewire\Admin\Teams\EditTeam::class)->name('teams.edit');
 
-        // Team Management
-        Route::post('/members/invite', [App\Http\Controllers\Team\MemberController::class, 'invite'])->name('team.members.invite');
-        Route::delete('/members/{user}', [App\Http\Controllers\Team\MemberController::class, 'remove'])->name('team.members.remove');
-        Route::put('/members/{user}/role', [App\Http\Controllers\Team\MemberController::class, 'updateRole'])->name('team.members.role.update');
-    });
+        // Campaigns Management
+        Route::get('campaigns', App\Livewire\Admin\Campaigns\CampaignsList::class)->name('campaigns.index');
+        Route::get('campaigns/create', App\Livewire\Admin\Campaigns\CreateCampaign::class)->name('campaigns.create');
+        Route::get('campaigns/{campaign}', App\Livewire\Admin\Campaigns\ShowCampaign::class)->name('campaigns.show');
+        Route::get('campaigns/{campaign}/edit', App\Livewire\Admin\Campaigns\EditCampaign::class)->name('campaigns.edit');
 
-    // Marketing Manager Routes
-    Route::middleware('role:marketing_manager')->prefix('marketing')->group(function () {
-        Route::get('dashboard', [App\Livewire\Marketing\Dashboard::class, '__invoke'])->name('marketing.dashboard');
-        Route::get('budget', [App\Livewire\Marketing\BudgetTracker::class, '__invoke'])->name('marketing.budget');
-        Route::get('conversions', [App\Livewire\Marketing\ConversionTracker::class, '__invoke'])->name('marketing.conversions');
-        Route::get('/campaigns', [App\Http\Controllers\Marketing\CampaignController::class, 'index'])->name('marketing.campaigns');
-        Route::get('/campaign-metrics', App\Livewire\Marketing\CampaignMetrics::class)->name('marketing.campaign-metrics');
-    });
+        // Leads Routes
+        Route::get('leads', App\Livewire\Leads\LeadsList::class)->name('leads.index');
+        Route::get('leads/create', App\Livewire\Leads\CreateLead::class)->name('leads.create');
+        Route::get('leads/manage', App\Livewire\Leads\ManageLeads::class)->name('leads.manage');
 
-    // Support Team Routes
-    Route::middleware('role:support_agent')->prefix('support')->group(function () {
-        Route::get('/dashboard', [App\Livewire\Support\Dashboard::class, '__invoke'])->name('support.dashboard');
-        Route::get('/tickets', [App\Http\Controllers\Support\TicketController::class, 'index'])->name('support.tickets');
-        Route::get('/users', [App\Http\Controllers\Support\UserController::class, 'index'])->name('support.users');
-        Route::get('/knowledge', [App\Http\Controllers\Support\KnowledgeController::class, 'index'])->name('support.knowledge');
+        // Reports Routes
+        Route::get('reports', App\Livewire\Reports\ReportCenter::class)->name('reports.index');
+        Route::get('reports/exports/{export}/download', App\Livewire\Reports\DownloadExport::class)->name('reports.exports.download');
+        Route::get('reports/snapshots/{snapshot}', App\Livewire\Reports\ViewSnapshot::class)->name('reports.snapshots.view');
+
+        // Team Routes
+        Route::get('/teams/members', App\Livewire\Team\Members::class)->name('teams.members');
+        Route::get('/teams/members/{member}', App\Livewire\Team\Member::class)->name('teams.members.show');
     });
 
     Route::middleware(['auth', 'throttle:6,1'])->group(function () {
@@ -382,7 +386,20 @@ Route::middleware('auth')->group(function () {
 
     // Team Management
     Route::middleware(['auth'])->group(function () {
-        Route::put('/current-team', [App\Http\Controllers\CurrentTeamController::class, 'update'])
-            ->name('current-team.update');
+        Route::put('/current-team', App\Livewire\Team\UpdateCurrentTeam::class)->name('current-team.update');
+    });
+
+    // Payment and Refund Routes
+    Route::middleware(['auth'])->prefix('payment')->name('payment.')->group(function () {
+        Route::get('/refunds', App\Livewire\Payment\RefundManager::class)->name('refunds');
+        Route::get('/refunds/{transactionId}', App\Livewire\Payment\RefundManager::class)->name('refunds.process');
+
+        // Instapay Routes
+        Route::get('/instapay', App\Livewire\Payment\InstapayManager::class)->name('instapay');
+        Route::post('/instapay/callback', App\Livewire\Payment\InstapayCallback::class)->name('instapay.callback');
+        Route::post('/instapay/webhook', App\Livewire\Payment\InstapayWebhook::class)->name('instapay.webhook');
+
+        // Auto-recharge Routes
+        Route::get('/auto-recharge', App\Livewire\Payment\AutoRechargeManager::class)->name('auto-recharge');
     });
 });

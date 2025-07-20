@@ -21,10 +21,12 @@ class TeamChat extends Component
     public $attachment = null;
     public $searchQuery = '';
     public array $mentions = [];
+    public $messages = [];
 
     protected $listeners = [
         'echo-private:team.{team_id},NewTeamMessage' => 'prependMessage',
-        'messageRead' => 'markMessageAsRead'
+        'messageRead' => 'markMessageAsRead',
+        'echo:team-chat,NewChatMessage' => 'prependMessage'
     ];
 
     protected $rules = [
@@ -36,6 +38,19 @@ class TeamChat extends Component
     {
         $this->team = $team;
         $this->currentChannel = $team->channels()->where('is_default', true)->first();
+        $this->loadMessages();
+    }
+
+    public function loadMessages()
+    {
+        $this->messages = Message::where('team_id', $this->team->id)
+            ->with('user')
+            ->latest()
+            ->take(50)
+            ->get()
+            ->reverse()
+            ->values()
+            ->toArray();
     }
 
     public function sendMessage()
@@ -67,6 +82,7 @@ class TeamChat extends Component
             }
         }
 
+        $this->prependMessage($message);
         $this->reset(['messageText', 'attachment', 'mentions']);
     }
 
@@ -115,7 +131,12 @@ class TeamChat extends Component
 
     public function prependMessage($message)
     {
-        // Handle real-time message updates
+        array_push($this->messages, $message);
+
+        // Keep only last 50 messages
+        if (count($this->messages) > 50) {
+            array_shift($this->messages);
+        }
     }
 
     public function getChannelsProperty()

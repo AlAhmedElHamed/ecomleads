@@ -17,19 +17,19 @@
          aria-labelledby="user-menu-button"
          tabindex="-1">
         <!-- Active: "bg-gray-100", Not Active: "" -->
-        <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-0">
-            Your Profile
+        <a href="{{ route('user.profile') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-0">
+            {{ __('Your Profile') }}
+        </a>
+
+        <a href="{{ route('user.settings') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-1">
+            {{ __('Settings') }}
         </a>
 
         @if(auth()->user()->hasRole('team-owner'))
-            <a href="{{ route('team.settings') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-1">
-                Team Settings
+            <a href="{{ route('team.settings') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-2">
+                {{ __('Team Settings') }}
             </a>
         @endif
-
-        <a href="{{ route('notifications.index') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1" id="user-menu-item-2">
-            Notifications
-        </a>
 
         <!-- Authentication -->
         <form method="POST" action="{{ route('logout') }}" x-data>
@@ -40,7 +40,7 @@
                role="menuitem"
                tabindex="-1"
                id="user-menu-item-3">
-                Sign out
+                {{ __('Sign out') }}
             </a>
         </form>
     </div>

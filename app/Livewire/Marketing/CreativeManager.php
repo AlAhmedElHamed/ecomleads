@@ -39,11 +39,17 @@ class CreativeManager extends Component
 
     public function mount(Team $team)
     {
+        if (!auth()->user()->can('manage_creatives', $team)) {
+            abort(403);
+        }
         $this->team = $team;
     }
 
     public function createCreative()
     {
+        if (!auth()->user()->can('manage_creatives', $this->team)) {
+            abort(403);
+        }
         $this->editingCreative = new Creative();
         $this->editingCreative->team_id = $this->team->id;
         $this->editingCreative->content = [];

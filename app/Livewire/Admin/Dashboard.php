@@ -88,16 +88,40 @@ class Dashboard extends Component
         }
     }
 
-    public function handleWidgetMove($widget, $section)
+    public function handleWidgetMove(string $widget, string $section, int $newIndex): void
+{
+    if (!isset($this->layout[$section]) || !isset($this->availableWidgets[$widget])) {
+        return;
+    }
+
+    // Remove widget from all sections
+    foreach ($this->layout as $key => $widgets) {
+        $this->layout[$key] = array_values(array_diff($widgets, [$widget]));
+    }
+
+    // Insert widget at the new position
+    array_splice($this->layout[$section], $newIndex, 0, [$widget]);
+}
+
+    public function saveLayout()
     {
-        if (isset($this->layout[$section]) && in_array($widget, array_keys($this->availableWidgets))) {
-            // Remove widget from current position
-            foreach ($this->layout as $key => $widgets) {
-                $this->layout[$key] = array_diff($widgets, [$widget]);
-            }
-            // Add to new position
-            $this->layout[$section][] = $widget;
-        }
+        // Save to user preferences
+        $user = auth()->user();
+        $preferences = $user->dashboard_preferences ?? [];
+        $preferences['layout'] = $this->layout;
+        $user->dashboard_preferences = $preferences;
+        $user->save();
+
+        $this->showCustomizeModal = false;
+        $this->dispatch('notify', [
+            'type' => 'success',
+            'message' => 'Dashboard layout updated successfully'
+        ]);
+    }
+
+    public function toggleCustomizeModal()
+    {
+        $this->showCustomizeModal = !$this->showCustomizeModal;
     }
 
     public function getDateRange()
@@ -124,25 +148,6 @@ class Dashboard extends Component
             'lastMonth' => now()->subMonth()->startOfMonth(),
             default => now()->subDays(30)
         };
-    }
-
-    public function toggleCustomizeModal()
-    {
-        $this->showCustomizeModal = !$this->showCustomizeModal;
-    }
-
-    public function updateLayout($layout)
-    {
-        $this->layout = $layout;
-        auth()->user()->update([
-            'dashboard_preferences' => [
-                'dateRange' => $this->dateRange,
-                'refreshInterval' => $this->refreshInterval,
-                'layout' => $this->layout
-            ]
-        ]);
-        $this->showCustomizeModal = false;
-        $this->dispatch('dashboard-updated');
     }
 
     #[Computed]

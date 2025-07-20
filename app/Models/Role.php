@@ -104,7 +104,9 @@ class Role extends Model
             return array_merge(...array_values(self::getAllPermissions()));
         }
 
-        return $this->attributes['permissions'] ?? [];
+        return is_array($this->attributes['permissions']) 
+            ? $this->attributes['permissions'] 
+            : json_decode($this->attributes['permissions'] ?? '[]', true);
     }
 
     public function hasPermission(string $permission): bool

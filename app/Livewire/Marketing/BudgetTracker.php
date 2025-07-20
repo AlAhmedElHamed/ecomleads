@@ -31,23 +31,35 @@ class BudgetTracker extends Component
 
     public function mount(Team $team)
     {
+        if (!auth()->user()->can('manage_budgets', $team)) {
+            abort(403);
+        }
         $this->team = $team;
     }
 
     public function createLog()
     {
+        if (!auth()->user()->can('manage_budgets', $this->team)) {
+            abort(403);
+        }
         $this->editingLog = new BudgetLog();
         $this->dispatch('open-modal', 'budget-log-form');
     }
 
     public function editLog(BudgetLog $log)
     {
+        if (!auth()->user()->can('manage_budgets', $this->team)) {
+            abort(403);
+        }
         $this->editingLog = $log;
         $this->dispatch('open-modal', 'budget-log-form');
     }
 
     public function saveLog()
     {
+        if (!auth()->user()->can('manage_budgets', $this->team)) {
+            abort(403);
+        }
         $this->validate();
         
         if (!$this->editingLog->exists) {

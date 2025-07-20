@@ -182,6 +182,6 @@ class LeadDistribution extends Component
 
         return view('livewire.team.lead-distribution', [
             'leads' => $leads,
-        ]);
+        ])->layout('layouts.app');
     }
 }

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->boolean('converted')->default(false);
             $table->json('metadata')->nullable();
             $table->timestamp('last_contacted_at')->nullable();
+            $table->foreignId('assigned_to')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamp('first_response_at')->nullable();
         });
     }
 

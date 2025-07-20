@@ -10,21 +10,19 @@ return new class extends Migration
     {
         Schema::create('report_templates', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('team_id')->constrained()->onDelete('cascade');
             $table->string('name');
             $table->string('type');
-            $table->string('category');
             $table->text('description')->nullable();
-            $table->json('fields');
+            $table->string('status')->default('active');
             $table->json('filters')->nullable();
-            $table->json('sorting')->nullable();
-            $table->json('grouping')->nullable();
-            $table->json('calculations')->nullable();
-            $table->json('visualization')->nullable();
-            $table->boolean('is_system')->default(false);
-            $table->boolean('is_active')->default(true);
+            $table->json('metrics')->nullable();
+            $table->json('visualizations')->nullable();
+            $table->json('date_range')->nullable();
+            $table->json('settings')->nullable();
             $table->timestamps();
 
-            $table->index(['type', 'category']);
+            $table->index('type');
         });
 
         Schema::create('report_schedules', function (Blueprint $table) {

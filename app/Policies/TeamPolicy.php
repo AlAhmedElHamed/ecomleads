@@ -44,11 +44,39 @@ class TeamPolicy
 
     public function manageCampaigns(User $user, Team $team): bool
     {
-        return $team->canManageCampaigns($user);
+        if ($team->isOwner($user)) return true;
+        
+        $permissions = $team->getMemberPermissions($user);
+        return in_array('manage_campaigns', $permissions);
+    }
+
+    public function createCampaign(User $user, Team $team): bool
+    {
+        return $this->manageCampaigns($user, $team);
+    }
+
+    public function updateCampaign(User $user, Team $team): bool
+    {
+        return $this->manageCampaigns($user, $team);
+    }
+
+    public function deleteCampaign(User $user, Team $team): bool
+    {
+        return $this->manageCampaigns($user, $team);
     }
 
     public function manageBudgets(User $user, Team $team): bool
     {
         return $team->canManageBudgets($user);
+    }
+
+    public function manageBilling(User $user, Team $team): bool
+    {
+        return $team->isOwner($user);
+    }
+
+    public function viewBilling(User $user, Team $team): bool
+    {
+        return $team->isOwner($user) || $team->canManageMembers($user);
     }
 }

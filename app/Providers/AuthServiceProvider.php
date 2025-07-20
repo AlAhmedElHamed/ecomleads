@@ -28,6 +28,28 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
+        // Register permission gates for all defined permissions
+        Gate::before(function ($user, $ability) {
+            if (!$user) return false;
+
+            // Super admin has all permissions
+            foreach ($user->roles as $role) {
+                if ($role->name === 'super-admin') {
+                    return true;
+                }
+            }
+
+            // Check if user has permission through their roles
+            foreach ($user->roles as $role) {
+                if (in_array($ability, $role->permissions ?? [])) {
+                    return true;
+                }
+            }
+
+            return false;
+        });
+
+        // Legacy gates - keep these for backward compatibility
         Gate::define('manage-support', function ($user) {
             return $user->hasTeamRole($user->currentTeam, 'admin') ||
                    $user->hasTeamRole($user->currentTeam, 'support_staff');
